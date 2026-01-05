@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Relay Admin</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: rgba(30, 41, 59, 0.8);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --border: rgba(148, 163, 184, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1a2e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-tab {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-tab:hover,
+        .nav-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.1);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .stat-value.success {
+            color: var(--success);
+        }
+
+        .stat-value.warning {
+            color: var(--warning);
+        }
+
+        .stat-value.error {
+            color: var(--error);
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .badge-sent {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .badge-failed {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+
+        .badge-sending {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent);
+        }
+
+        .badge-retry {
+            background: rgba(168, 85, 247, 0.2);
+            color: #a855f7;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 2rem;
+            height: 2rem;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .truncate {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .circuit-state {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .circuit-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .circuit-dot.closed {
+            background: var(--success);
+        }
+
+        .circuit-dot.open {
+            background: var(--error);
+        }
+
+        .circuit-dot.half-open {
+            background: var(--warning);
+        }
+
+        .error-cell {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .error-preview {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--error);
+        }
+
+        .error-preview:hover {
+            text-decoration: underline;
+        }
+
+        .error-expand-icon {
+            margin-left: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .error-details {
+            display: none;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 200px;
+            overflow-y: auto;
+            color: var(--error);
+        }
+
+        .error-details.show {
+            display: block;
+        }
+
+        .expandable-row {
+            cursor: pointer;
+        }
+
+        .expandable-row:hover {
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        .detail-row {
+            display: none;
+        }
+
+        .detail-row.show {
+            display: table-row;
+        }
+
+        .detail-row td {
+            padding: 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-content {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            margin: 0.5rem;
+            border-radius: 0.5rem;
+        }
+
+        .detail-content h4 {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-content pre {
+            background: var(--bg-primary);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 300px;
+            overflow-y: auto;
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📧 Email Relay 管理员</h1>
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="dashboard">仪表盘</button>
+                <button class="nav-tab" data-tab="emails">邮件</button>
+                <button class="nav-tab" data-tab="providers">Provider</button>
+                <button class="nav-tab" data-tab="logs">日志</button>
+            </div>
+        </header>
+
+        <main id="content">
+            <!-- Content loaded dynamically -->
+        </main>
+    </div>
+
+    <!-- Provider Modal -->
+    <div class="modal" id="providerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="providerModalTitle">添加 Provider</h2>
+                <button class="modal-close" onclick="closeProviderModal()">&times;</button>
+            </div>
+            <form id="providerForm" onsubmit="saveProvider(event)">
+                <input type="hidden" id="providerId">
+                <div class="form-group">
+                    <label class="form-label">名称</label>
+                    <input type="text" class="form-input" id="providerName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">主机</label>
+                        <input type="text" class="form-input" id="providerHost" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">端口</label>
+                        <input type="number" class="form-input" id="providerPort" value="587" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-input" id="providerUsername">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <input type="password" class="form-input" id="providerPassword">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">连接池大小</label>
+                        <input type="number" class="form-input" id="providerPoolSize" value="3" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">优先级</label>
+                        <input type="number" class="form-input" id="providerPriority" value="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" id="providerTLS">
+                            <span>使用 TLS (端口465)</span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" id="providerSkipStartTLS">
+                            <span>跳过 STARTTLS (内网服务器)</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" id="providerEnabled" checked>
+                            <span>启用</span>
+                        </label>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">保存</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeProviderModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'dashboard';
+        let emailsPage = 0;
+        let logsPage = 0;
+
+        // Helper function to escape HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Translate circuit state to Chinese
+        function translateCircuitState(state) {
+            const translations = {
+                'closed': '✅ 正常运行',
+                'open': '🔴 已熔断',
+                'half-open': '🟡 恢复中'
+            };
+            return translations[state] || state;
+        }
+
+        // Translate status to Chinese
+        function translateStatus(status) {
+            const translations = {
+                'pending': '等待中',
+                'sent': '已发送',
+                'failed': '已失败',
+                'retry': '重试中',
+                'success': '成功',
+                'sending': '发送中'
+            };
+            return translations[status] || status;
+        }
+
+        // Toggle log detail row visibility
+        function toggleLogDetail(logId) {
+            const detailRow = document.getElementById(`log-detail-${logId}`);
+            if (detailRow) {
+                detailRow.classList.toggle('show');
+            }
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentTab = tab.dataset.tab;
+                loadContent();
+            });
+        });
+
+        async function api(endpoint, options = {}) {
+            const response = await fetch(`/api/v1${endpoint}`, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...options.headers,
+                },
+            });
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || 'Request failed');
+            }
+            return response.json();
+        }
+
+        function loadContent() {
+            switch (currentTab) {
+                case 'dashboard': loadDashboard(); break;
+                case 'emails': loadEmails(); break;
+                case 'providers': loadProviders(); break;
+                case 'logs': loadLogs(); break;
+            }
+        }
+
+        async function loadDashboard(isAutoRefresh = false) {
+            // Only show loading spinner on initial load, not auto-refresh
+            if (!isAutoRefresh) {
+                document.getElementById('content').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            }
+
+            try {
+                const data = await api('/stats');
+                const stats = data.emails;
+
+                // If auto-refresh and elements exist, update in-place
+                if (isAutoRefresh && document.getElementById('stat-total')) {
+                    document.getElementById('stat-total').textContent = stats.total_emails;
+                    document.getElementById('stat-pending').textContent = stats.pending_emails;
+                    document.getElementById('stat-sent').textContent = stats.sent_emails;
+                    document.getElementById('stat-failed').textContent = stats.failed_emails;
+                    document.getElementById('stat-retry').textContent = stats.retry_emails || 0;
+                    document.getElementById('stat-today-total').textContent = stats.today_emails;
+                    document.getElementById('stat-today-sent').textContent = stats.today_sent;
+                    document.getElementById('stat-today-failed').textContent = stats.today_failed;
+
+                    // Update provider table
+                    const providerBody = document.getElementById('provider-table-body');
+                    if (providerBody) {
+                        providerBody.innerHTML = Object.entries(data.providers || {}).map(([name, cb]) => `
+                            <tr>
+                                <td>${name}</td>
+                                <td>
+                                    <div class="circuit-state">
+                                        <div class="circuit-dot ${cb.state}"></div>
+                                        ${translateCircuitState(cb.state)}
+                                    </div>
+                                </td>
+                                <td>${cb.failures}</td>
+                            </tr>
+                        `).join('') || '<tr><td colspan="3" class="empty-state">暂无配置的 Provider</td></tr>';
+                    }
+                    return;
+                }
+
+                // Initial load: render full dashboard with IDs for updates
+                document.getElementById('content').innerHTML = `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">邮件总数</div>
+                            <div class="stat-value" id="stat-total">${stats.total_emails}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">等待中</div>
+                            <div class="stat-value warning" id="stat-pending">${stats.pending_emails}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">已发送</div>
+                            <div class="stat-value success" id="stat-sent">${stats.sent_emails}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">已失败</div>
+                            <div class="stat-value error" id="stat-failed">${stats.failed_emails}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">重试中</div>
+                            <div class="stat-value" style="color: #a855f7;" id="stat-retry">${stats.retry_emails || 0}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">今日总数</div>
+                            <div class="stat-value" id="stat-today-total">${stats.today_emails}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">今日已发送</div>
+                            <div class="stat-value success" id="stat-today-sent">${stats.today_sent}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">今日已失败</div>
+                            <div class="stat-value error" id="stat-today-failed">${stats.today_failed}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Provider 状态</h3>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Provider</th>
+                                    <th>连接状态</th>
+                                    <th>失败次数</th>
+                                </tr>
+                            </thead>
+                            <tbody id="provider-table-body">
+                                ${Object.entries(data.providers || {}).map(([name, cb]) => `
+                                    <tr>
+                                        <td>${name}</td>
+                                        <td>
+                                            <div class="circuit-state">
+                                                <div class="circuit-dot ${cb.state}"></div>
+                                                ${translateCircuitState(cb.state)}
+                                            </div>
+                                        </td>
+                                        <td>${cb.failures}</td>
+                                    </tr>
+                                `).join('') || '<tr><td colspan="3" class="empty-state">暂无配置的 Provider</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                // Only show error on initial load, ignore on auto-refresh
+                if (!isAutoRefresh) {
+                    document.getElementById('content').innerHTML = `<div class="card"><div class="empty-state">加载统计数据失败: ${error.message}</div></div>`;
+                }
+            }
+        }
+
+        async function loadEmails() {
+            document.getElementById('content').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const data = await api(`/emails?limit=20&offset=${emailsPage * 20}`);
+
+                document.getElementById('content').innerHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">邮件 (${data.total})</h3>
+                            <select class="form-input" style="width: auto;" onchange="filterEmails(this.value)">
+                                <option value="">所有状态</option>
+                                <option value="pending">等待中</option>
+                                <option value="sent">已发送</option>
+                                <option value="failed">已失败</option>
+                                <option value="retry">重试中</option>
+                            </select>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>发件人</th>
+                                    <th>收件人</th>
+                                    <th>主题</th>
+                                    <th>状态</th>
+                                    <th>Provider</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.emails.map(email => `
+                                    <tr>
+                                        <td>${email.id}</td>
+                                        <td class="truncate" title="${email.from}">${email.from}</td>
+                                        <td class="truncate" title="${email.to}">${email.to}</td>
+                                        <td class="truncate" title="${email.subject}">${email.subject || '(无主题)'}</td>
+                                        <td><span class="badge badge-${email.status}">${translateStatus(email.status)}</span></td>
+                                        <td>${email.provider || '-'}</td>
+                                        <td>${new Date(email.created_at).toLocaleString()}</td>
+                                        <td class="actions">
+                                            ${email.status === 'failed' || email.status === 'retry' ?
+                        `<button class="btn btn-primary" onclick="retryEmail(${email.id})">重试</button>` : ''}
+                                        </td>
+                                    </tr>
+                                `).join('') || '<tr><td colspan="8" class="empty-state">未找到邮件</td></tr>'}
+                            </tbody>
+                        </table>
+                        <div class="pagination">
+                            <button class="btn btn-secondary" ${emailsPage === 0 ? 'disabled' : ''} onclick="emailsPage--; loadEmails();">上一页</button>
+                            <span style="padding: 0.5rem;">第 ${emailsPage + 1} 页</span>
+                            <button class="btn btn-secondary" ${data.emails.length < 20 ? 'disabled' : ''} onclick="emailsPage++; loadEmails();">下一页</button>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('content').innerHTML = `<div class="card"><div class="empty-state">加载邮件失败: ${error.message}</div></div>`;
+            }
+        }
+
+        async function filterEmails(status) {
+            document.getElementById('content').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            emailsPage = 0;
+            try {
+                const data = await api(`/emails?status=${status}&limit=20&offset=0`);
+                loadEmails(); // Reload with filter
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function retryEmail(id) {
+            try {
+                await api(`/emails/${id}/retry`, { method: 'POST' });
+                loadEmails();
+            } catch (error) {
+                alert('重试邮件失败: ' + error.message);
+            }
+        }
+
+        async function loadProviders() {
+            document.getElementById('content').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const providers = await api('/providers');
+
+                document.getElementById('content').innerHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">上游 Provider</h3>
+                            <button class="btn btn-primary" onclick="openProviderModal()">添加 Provider</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>名称</th>
+                                    <th>主机</th>
+                                    <th>端口</th>
+                                    <th>TLS</th>
+                                    <th>连接池</th>
+                                    <th>状态</th>
+                                    <th>连接状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${providers.map(p => `
+                                    <tr>
+                                        <td><strong>${p.name}</strong></td>
+                                        <td>${p.host}</td>
+                                        <td>${p.port}</td>
+                                        <td>${p.use_tls ? '✓' : '✗'}</td>
+                                        <td>${p.pool_size}</td>
+                                        <td>${p.enabled ? '<span class="badge badge-sent">已启用</span>' : '<span class="badge badge-failed">已禁用</span>'}</td>
+                                        <td>
+                                            <div class="circuit-state">
+                                                <div class="circuit-dot ${p.circuit_state || 'closed'}"></div>
+                                                ${translateCircuitState(p.circuit_state || 'closed')}
+                                            </div>
+                                        </td>
+                                        <td class="actions">
+                                            <button class="btn btn-secondary" onclick="editProvider(${p.id})">编辑</button>
+                                            <button class="btn btn-danger" onclick="deleteProvider(${p.id}, '${p.name}')">删除</button>
+                                        </td>
+                                    </tr>
+                                `).join('') || '<tr><td colspan="8" class="empty-state">暂无 Provider 配置。请添加一个以开始发送邮件。</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('content').innerHTML = `<div class="card"><div class="empty-state">加载 Provider 失败: ${error.message}</div></div>`;
+            }
+        }
+
+        function openProviderModal(provider = null) {
+            document.getElementById('providerModalTitle').textContent = provider ? '编辑 Provider' : '添加 Provider';
+            document.getElementById('providerId').value = provider?.id || '';
+            document.getElementById('providerName').value = provider?.name || '';
+            document.getElementById('providerName').disabled = !!provider;
+            document.getElementById('providerHost').value = provider?.host || '';
+            document.getElementById('providerPort').value = provider?.port || 587;
+            document.getElementById('providerUsername').value = provider?.username || '';
+            document.getElementById('providerPassword').value = '';
+            document.getElementById('providerPoolSize').value = provider?.pool_size || 3;
+            document.getElementById('providerPriority').value = provider?.priority || 0;
+            document.getElementById('providerTLS').checked = provider?.use_tls ?? false;
+            document.getElementById('providerSkipStartTLS').checked = provider?.skip_starttls ?? false;
+            document.getElementById('providerEnabled').checked = provider?.enabled ?? true;
+            document.getElementById('providerModal').classList.add('active');
+        }
+
+        function closeProviderModal() {
+            document.getElementById('providerModal').classList.remove('active');
+        }
+
+        async function editProvider(id) {
+            try {
+                const provider = await api(`/providers/${id}`);
+                openProviderModal(provider);
+            } catch (error) {
+                alert('加载 Provider 失败: ' + error.message);
+            }
+        }
+
+        async function saveProvider(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('providerId').value;
+            const data = {
+                name: document.getElementById('providerName').value,
+                host: document.getElementById('providerHost').value,
+                port: parseInt(document.getElementById('providerPort').value),
+                username: document.getElementById('providerUsername').value,
+                password: document.getElementById('providerPassword').value,
+                pool_size: parseInt(document.getElementById('providerPoolSize').value),
+                priority: parseInt(document.getElementById('providerPriority').value),
+                use_tls: document.getElementById('providerTLS').checked,
+                skip_starttls: document.getElementById('providerSkipStartTLS').checked,
+                enabled: document.getElementById('providerEnabled').checked,
+            };
+
+            try {
+                if (id) {
+                    await api(`/providers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+                } else {
+                    await api('/providers', { method: 'POST', body: JSON.stringify(data) });
+                }
+                closeProviderModal();
+                loadProviders();
+            } catch (error) {
+                alert('保存 Provider 失败: ' + error.message);
+            }
+        }
+
+        async function deleteProvider(id, name) {
+            if (!confirm(`确定要删除 Provider "${name}" 吗？`)) return;
+
+            try {
+                await api(`/providers/${id}`, { method: 'DELETE' });
+                loadProviders();
+            } catch (error) {
+                alert('删除 Provider 失败: ' + error.message);
+            }
+        }
+
+        async function loadLogs() {
+            document.getElementById('content').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const data = await api(`/logs?limit=50&offset=${logsPage * 50}`);
+
+                document.getElementById('content').innerHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">投递日志 (${data.total})</h3>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>邮件 ID</th>
+                                    <th>Provider</th>
+                                    <th>状态</th>
+                                    <th>时耗</th>
+                                    <th>错误</th>
+                                    <th>时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.logs.map(log => `
+                                    <tr class="${log.error ? 'expandable-row' : ''}" ${log.error ? `onclick="toggleLogDetail(${log.id})"` : ''}>
+                                        <td>${log.id}</td>
+                                        <td>${log.email_id}</td>
+                                        <td>${log.provider}</td>
+                                        <td><span class="badge badge-${log.status === 'success' ? 'sent' : 'failed'}">${translateStatus(log.status)}</span></td>
+                                        <td>${log.duration_ms}ms</td>
+                                        <td class="error-cell">
+                                            ${log.error ? `
+                                                <div class="error-preview">${escapeHtml(log.error.substring(0, 50))}${log.error.length > 50 ? '...' : ''}</div>
+                                                <span class="error-expand-icon">▼ 点击展开</span>
+                                            ` : '-'}
+                                        </td>
+                                        <td>${new Date(log.created_at).toLocaleString()}</td>
+                                    </tr>
+                                    ${log.error ? `
+                                    <tr class="detail-row" id="log-detail-${log.id}">
+                                        <td colspan="7">
+                                            <div class="detail-content">
+                                                <h4>📋 详尽错误信息</h4>
+                                                <pre>${escapeHtml(log.error)}</pre>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    ` : ''}
+                                `).join('') || '<tr><td colspan="7" class="empty-state">未找到日志</td></tr>'}
+                            </tbody>
+                        </table>
+                        <div class="pagination">
+                            <button class="btn btn-secondary" ${logsPage === 0 ? 'disabled' : ''} onclick="logsPage--; loadLogs();">上一页</button>
+                            <span style="padding: 0.5rem;">第 ${logsPage + 1} 页</span>
+                            <button class="btn btn-secondary" ${data.logs.length < 50 ? 'disabled' : ''} onclick="logsPage++; loadLogs();">下一页</button>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('content').innerHTML = `<div class="card"><div class="empty-state">加载日志失败: ${error.message}</div></div>`;
+            }
+        }
+
+        // Initial load
+        loadContent();
+
+        // Auto-refresh dashboard every 30 seconds (seamless update without flicker)
+        setInterval(() => {
+            if (currentTab === 'dashboard') {
+                loadDashboard(true);
+            }
+        }, 30000);
+    </script>
+</body>
+
+</html>

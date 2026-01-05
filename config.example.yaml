@@ -1,0 +1,46 @@
+# EmailRelay Configuration Template
+# Copy this file to config.yaml and update with your actual values
+
+server:
+  smtp_addr: ":2525"
+  http_addr: ":8080"
+  domain: "localhost"
+  max_message_bytes: 10485760  # 10MB
+  max_recipients: 100
+  read_timeout: 60s
+  write_timeout: 60s
+  auth_required: false
+  allow_insecure_auth: true
+
+auth:
+  users:
+    - username: "relay"
+      password: "your-secure-password"  # Change this!
+
+database:
+  path: "./emailrelay.db"
+
+upstream:
+  default_provider: "primary"
+  max_retries: 3
+  retry_base_delay: 1s
+  retry_max_delay: 30s
+  circuit_breaker:
+    failure_threshold: 5
+    recovery_timeout: 60s
+  providers: []
+  # Example provider configuration:
+  # providers:
+  #   - name: "primary"
+  #     host: "smtp.example.com"
+  #     port: 587
+  #     username: "user@example.com"
+  #     password: "password"
+  #     use_tls: false        # true for direct TLS (port 465)
+  #     skip_starttls: false  # true for plain connection without STARTTLS (internal servers)
+  #     pool_size: 5
+  #     enabled: true
+
+admin:
+  username: "admin"
+  password: "change-this-password"  # Change this!
